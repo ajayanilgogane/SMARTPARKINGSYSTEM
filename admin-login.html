@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking System - Admin Login</title>
+    <style>
+        /* Basic Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Set the background image and container properties */
+        body {
+            font-family: Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: url('images/adminpage.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .login-container {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            background-color: #007bff;
+            border: none;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .error {
+            color: red;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>Parking Manager Login</h1>
+        <input type="text" id="admin-username" placeholder="Enter Admin Username" required>
+        <input type="password" id="admin-password" placeholder="Enter Admin Password" required>
+        <button onclick="adminLogin()">Login</button>
+        <div id="admin-error" class="error"></div>
+    </div>
+
+    <script>
+        function adminLogin() {
+            const adminUsername = document.getElementById("admin-username").value;
+            const adminPassword = document.getElementById("admin-password").value;
+            const adminError = document.getElementById("admin-error");
+
+            // Admin credentials map
+            const admins = {
+                admin1: { password: "admin123", dashboard: "dashboard-msrtc.html" },
+                admin2: { password: "admin123", dashboard: "dashboard-ss.html" },
+                admin3: { password: "admin123", dashboard: "dashboard-sm.html" }
+            };
+
+            // Check if the entered username exists in the admins object
+            if (admins[adminUsername] && admins[adminUsername].password === adminPassword) {
+                alert("Admin Login Successful");
+                // Redirect to the respective admin dashboard
+                window.location.href = admins[adminUsername].dashboard;
+            } else {
+                adminError.textContent = "Invalid Admin Credentials";
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

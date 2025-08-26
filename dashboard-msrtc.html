@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Dashboard - Mishal Parking MSRTC</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 0;
+    }
+
+    .dashboard-container {
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background-color: #fff;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      border-radius: 10px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 10px;
+    }
+
+    .slot {
+      width: 100%;
+      padding: 10px 0;
+      text-align: center;
+      border-radius: 5px;
+      cursor: pointer;
+      color: white;
+    }
+
+    .available {
+      background-color: green;
+    }
+
+    .booked {
+      background-color: red;
+    }
+
+    .booking-details {
+      margin-top: 30px;
+    }
+
+    .booking-details table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .booking-details table, .booking-details th, .booking-details td {
+      border: 1px solid #ddd;
+    }
+
+    .booking-details th, .booking-details td {
+      padding: 10px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <h1>Mishal Parking MSRTC - Admin Dashboard</h1>
+
+    <!-- Parking Slot Grid -->
+    <div class="slots" id="slotsContainer"></div>
+
+    <!-- Booking Details Section -->
+    <div class="booking-details">
+      <h2>Recent Bookings</h2>
+      <table id="bookingDetails">
+        <thead>
+          <tr>
+            <th>Slot Number</th>
+            <th>Vehicle Number</th>
+            <th>Email</th>
+            <th>Location</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Booking details will be appended here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Load parking slots
+    function loadSlots() {
+      fetch('http://localhost:3000/parkingStatus?location=Mishal Parking MSRTC')
+        .then(response => response.json())
+        .then(data => {
+          const slotsContainer = document.getElementById('slotsContainer');
+          slotsContainer.innerHTML = '';
+
+          data.slots.forEach((slot, index) => {
+            const slotElement = document.createElement('div');
+            slotElement.className = `slot ${slot ? 'available' : 'booked'}`;
+            slotElement.innerText = index + 1;
+            slotElement.onclick = () => toggleSlotStatus(index, slotElement);
+            slotsContainer.appendChild(slotElement);
+          });
+        });
+    }
+
+    // Toggle slot availability (for admin)
+    function toggleSlotStatus(slotIndex, slotElement) {
+      const isAvailable = slotElement.classList.contains('available');
+      const newStatus = !isAvailable;
+
+      // Update UI
+      slotElement.classList.toggle('available');
+      slotElement.classList.toggle('booked');
+
+      // Send status update to backend
+      fetch('http://localhost:3000/updateSlotStatus', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slotIndex,
+          location: "Mishal Parking MSRTC",
+          status: newStatus
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        console.log(`Slot ${slotIndex + 1} updated to ${newStatus ? 'available' : 'booked'}`);
+      })
+      .catch(err => {
+        alert("Failed to update slot. Try again.");
+        console.error(err);
+      });
+    }
+
+    // Function to update admin dashboard with booking details
+    function updateAdminDashboard(bookingData) {
+      const tableBody = document.querySelector('#bookingDetails tbody');
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${bookingData.slotIndex}</td>
+        <td>${bookingData.vehicleNumber}</td>
+        <td>${bookingData.email}</td>
+        <td>${bookingData.location}</td>
+      `;
+      tableBody.appendChild(row);
+    }
+
+    // Simulate receiving new booking data (this would be dynamically updated from the server)
+    // For simplicity, let's assume this is triggered by a real-time update (e.g., WebSocket)
+    function listenForNewBookings() {
+      // Simulate receiving new booking data after 5 seconds (you can replace this with actual WebSocket listening code)
+      setTimeout(() => {
+        const newBooking = {
+          slotIndex: 5,  // Example slot number
+          vehicleNumber: 'MH1234',  // Example vehicle number
+          email: 'customer@example.com',
+          location: 'Mishal Parking MSRTC'
+        };
+        updateAdminDashboard(newBooking);
+      }, 5000); // Simulate a new booking after 5 seconds
+    }
+
+    window.onload = function() {
+      loadSlots();
+      listenForNewBookings();  // Start listening for new bookings
+    };
+  </script>
+</body>
+</html>

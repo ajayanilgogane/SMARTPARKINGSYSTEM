@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nearby Parking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        header {
+            background-color: #007bff;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        #map {
+            flex-grow: 1;
+            height: 100%;
+        }
+
+        footer {
+            background-color: #007bff;
+            color: white;
+            text-align: center;
+            padding: 0.5rem;
+        }
+
+        .infoWindow-content {
+            text-align: center;
+        }
+
+        .infoWindow-buttons {
+            margin-top: 10px;
+        }
+
+        .infoWindow-buttons button {
+            margin: 5px;
+            padding: 0.5rem 1rem;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .infoWindow-buttons button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+
+    <!-- Load the Google Maps JavaScript API -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCxqWoapWnTmk2DgC26e6gyCrsov5vfW08&callback=initMap" async defer></script>
+</head>
+<body>
+    <header>
+        <h1>Finding Nearby Parking</h1>
+    </header>
+
+    <div id="map"></div>
+
+    <footer>
+        <p>Smart Parking System</p>
+    </footer>
+
+    <script>
+        let map, directionsService, directionsRenderer;
+
+        function initMap() {
+            const vasaiVirar = { lat: 19.3919, lng: 72.8397 }; // Vasai-Virar coordinates
+
+            map = new google.maps.Map(document.getElementById("map"), {
+                center: vasaiVirar,
+                zoom: 14,
+            });
+
+            directionsService = new google.maps.DirectionsService();
+            directionsRenderer = new google.maps.DirectionsRenderer();
+            directionsRenderer.setMap(map);
+
+            const markers = [
+                { position: { lat: 19.3916, lng: 72.8400 }, title: "Shree Swami Samarth 9RMH+GM9", statusPage: "user2.html" },
+                { position: { lat: 19.3915, lng: 72.8407 }, title: "Shankar Mishra Parking 9RMH+HQ7", statusPage: "user3.html" },
+                { position: { lat: 19.3865, lng: 72.8370 }, title: "Mishal Parking MSRTC", statusPage: "user.html" },
+                { position: { lat: 19.3895, lng: 72.8423 }, title: "Pay and Park 9RMJ+6CP", statusPage: "user.html" } // New parking location
+            ];
+
+            markers.forEach(({ position, title, statusPage }) => {
+                const marker = new google.maps.Marker({
+                    position,
+                    map,
+                    title
+                });
+
+                // Create an info window for each marker
+                const infoWindow = new google.maps.InfoWindow({
+                    content: createInfoWindowContent(title, position, statusPage) // Use function to generate content
+                });
+
+                // Open the info window when marker is clicked
+                marker.addListener('click', () => {
+                    infoWindow.open(map, marker);
+                });
+            });
+        }
+
+        function createInfoWindowContent(title, position, statusPage) {
+            // This function creates the content with buttons for routing and status
+            return `
+                <div class="infoWindow-content">
+                    <h3>${title}</h3>
+                    <div class="infoWindow-buttons">
+                        <button onclick="calculateAndDisplayRoute(${position.lat}, ${position.lng})">Navigate Here</button>
+                        <button onclick="window.location.href='${statusPage}'">Parking Status</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function calculateAndDisplayRoute(lat, lng) {
+            const destination = { lat, lng };
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((position) => {
+                    const currentLocation = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+
+                    const request = {
+                        origin: currentLocation,
+                        destination: destination,
+                        travelMode: google.maps.TravelMode.DRIVING
+                    };
+
+                    directionsService.route(request, (result, status) => {
+                        if (status === google.maps.DirectionsStatus.OK) {
+                            directionsRenderer.setDirections(result);
+                        } else {
+                            alert("Could not display directions due to: " + status);
+                        }
+                    });
+                });
+            } else {
+                alert("Geolocation is not supported by this browser.");
+            }
+        }
+    </script>
+</body>
+</html>

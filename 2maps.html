@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking System - Car Parking Map</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        header {
+            background-color: #007bff;
+            color: white;
+            text-align: center;
+            padding: 15px 0;
+        }
+        footer {
+            background-color: #007bff;
+            color: white;
+            text-align: center;
+            padding: 10px 0;
+            position: fixed;
+            width: 100%;
+            bottom: 0;
+        }
+        #map {
+            height: calc(100vh - 110px); /* Adjust height to fit between header and footer */
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Finding Nearby Parking</h1>
+    </header>
+
+    <div id="map"></div>
+
+    <footer>
+        <p>Smart Parking System</p>
+    </footer>
+
+    <script>
+        function initMap() {
+            // Create the map centered around a specific location (e.g., a city)
+            var centerLocation = { lat: 40.7128, lng: -74.0060 }; // Example coordinates (New York City)
+            var map = new google.maps.Map(document.getElementById('map'), {
+                zoom: 12,
+                center: centerLocation
+            });
+
+            // Example car parking locations
+            var carParkingLocations = [
+                { lat: 40.730610, lng: -73.935242 },
+                { lat: 40.712776, lng: -74.005974 },
+                { lat: 40.758896, lng: -73.985130 }
+            ];
+
+            // Add markers for each car parking location
+            carParkingLocations.forEach(function(location) {
+                new google.maps.Marker({
+                    position: location,
+                    map: map,
+                    title: 'Car Parking Location'
+                });
+            });
+        }
+    </script>
+
+    <!-- Load the Google Maps JavaScript API -->
+    <script async defer
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCxqWoapWnTmk2DgC26e6gyCrsov5vfW08&callback=initMap">
+    </script>
+</body>
+</html>

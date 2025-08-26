@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Shankar Mishra Admin Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom right, #28a745, #155724);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      text-align: center;
+    }
+    .dashboard-container {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      width: 70%;
+      color: black;
+    }
+    .status-message {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .slots-container {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 10px;
+    }
+    .slot {
+      width: 50px;
+      height: 50px;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 5px;
+      text-align: center;
+      line-height: 50px;
+    }
+    .available { background-color: green; color: white; }
+    .booked    { background-color: red;   color: white; }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <h2>Shankar Mishra Admin Dashboard</h2>
+    <p class="status-message">Fetching slots…</p>
+    <div class="slots-container" id="slotsContainer"></div>
+  </div>
+
+  <script>
+    const slotsContainer = document.getElementById("slotsContainer");
+    const statusMessage  = document.querySelector(".status-message");
+
+    function fetchSlots() {
+      fetch("http://localhost:5000/getSlots")
+        .then(res => res.json())
+        .then(renderSlots)
+        .catch(console.error);
+    }
+
+    function renderSlots(slots) {
+      slotsContainer.innerHTML = "";
+      let availCount = 0;
+
+      slots.forEach(s => {
+        const div = document.createElement("div");
+        div.textContent = s.slotId;
+        div.className = "slot " + (s.available ? "available" : "booked");
+
+        if (!s.available && s.email) {
+          // show booking details on hover
+          div.title = `Email: ${s.email}\nVehicle: ${s.vehicleNumber}`;
+        }
+
+        div.addEventListener("click", () => {
+          const action = s.available ? "booked" : "freed";
+          if (!confirm(`Mark slot ${s.slotId} as ${action}?`)) return;
+
+          fetch("http://localhost:5000/updateSlot", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ slotId: s.slotId, available: !s.available })
+          })
+          .then(fetchSlots)
+          .catch(console.error);
+        });
+
+        slotsContainer.appendChild(div);
+        if (s.available) availCount++;
+      });
+
+      statusMessage.textContent = availCount
+        ? `Available Slots: ${availCount}`
+        : "No slots available!";
+    }
+
+    setInterval(fetchSlots, 3000);
+    fetchSlots();
+  </script>
+</body>
+</html>

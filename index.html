@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking System - User Login</title>
+    <link rel="stylesheet" href="style.css"> <!-- Link to CSS file -->
+</head>
+<body>
+
+    <div class="login-container">
+        <h1>Welcome to Smart Parking System</h1>
+
+        <!-- User Login -->
+        <input type="text" id="username" placeholder="Enter Username" required>
+        <input type="password" id="password" placeholder="Enter Password" required>
+        <button onclick="login()">Login as User</button>
+
+        <div id="user-error" class="error"></div>
+
+        <hr>
+
+        <!-- Link to Admin Login -->
+        <p>Are you a Parking Manager?</p>
+        <button onclick="window.location.href='admin-login.html'">Login as Parking Manager</button>
+
+    </div>
+
+    <script src="script.js"></script> <!-- Link to external JavaScript file -->
+</body>
+</html>

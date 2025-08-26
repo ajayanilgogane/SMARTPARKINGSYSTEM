@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Shree Swami Samarth Parking</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: linear-gradient(to bottom right, #28a745, #155724);
+      color: white;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 60%;
+      margin: auto;
+      color: black;
+    }
+    .status-message {
+      font-size: 18px;
+      font-weight: bold;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      color: white;
+    }
+    .status-available { background-color: green; }
+    .status-not-available { background-color: red; }
+
+    .parking-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+    }
+    .slot {
+      width: 40px; height: 40px;
+      font-weight: bold; cursor: pointer;
+      border-radius: 5px;
+      text-align: center; line-height: 40px;
+    }
+    .available { background-color: green; color: white; }
+    .booked { background-color: red; color: white; cursor: not-allowed; }
+
+    /* Modal */
+    #bookingModal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+    }
+    #bookingModal .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      width: 300px;
+      color: black;
+      text-align: left;
+      position: relative;
+    }
+    #bookingModal h3 {
+      margin-top: 0;
+      text-align: center;
+    }
+    #bookingModal input {
+      width: 100%;
+      padding: 8px;
+      margin: 8px 0;
+      box-sizing: border-box;
+    }
+    #bookingModal img {
+      display: block;
+      margin: 10px auto;
+      width: 150px; height: 150px;
+    }
+    #bookingModal .buttons {
+      text-align: center;
+    }
+    #bookingModal .buttons button {
+      padding: 8px 16px;
+      margin: 5px;
+      border: none;
+      border-radius: 4px;
+      color: white;
+      cursor: pointer;
+    }
+    #confirmBooking { background: #28a745; }
+    #cancelBooking  { background: #dc3545; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Shree Swami Samarth Parking</h2>
+    <p class="status-message">Fetching status…</p>
+    <div class="parking-grid" id="parkingGrid"></div>
+  </div>
+
+  <!-- Booking Modal -->
+  <div id="bookingModal">
+    <div class="modal-content">
+      <h3 id="modalTitle">Book Slot</h3>
+      <input type="email" id="userEmail" placeholder="Enter your email" required>
+      <input type="text" id="vehicleNumber" placeholder="Vehicle Number" required>
+      <p style="text-align:center;">Scan &amp; Pay</p>
+      <img id="qrCode" src="" alt="QR Code">
+      <div class="buttons">
+        <button id="confirmBooking">Confirm Booking</button>
+        <button id="cancelBooking">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const parkingGrid = document.getElementById("parkingGrid");
+    const statusMessage = document.querySelector(".status-message");
+    const modal = document.getElementById("bookingModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const qrCodeImg = document.getElementById("qrCode");
+    const emailInput = document.getElementById("userEmail");
+    const vehInput = document.getElementById("vehicleNumber");
+    const confirmBtn = document.getElementById("confirmBooking");
+    const cancelBtn = document.getElementById("cancelBooking");
+
+    let selectedSlotIndex = null;
+
+    function fetchParkingStatus() {
+      fetch("http://localhost:4000/parkingStatus?location=Shree%20Swami%20Samarth%20Parking")
+        .then(res => res.json())
+        .then(renderSlots)
+        .catch(err => console.error("Fetch error:", err));
+    }
+
+    function renderSlots(data) {
+      const slots = data.slots;
+      parkingGrid.innerHTML = "";
+      let availCount = 0;
+
+      slots.forEach((slot, index) => {
+        const btn = document.createElement("div");
+        const slotId = index + 1;
+        btn.textContent = slotId;
+        btn.className = `slot ${slot.available ? 'available' : 'booked'}`;
+        btn.addEventListener("click", () => openModal(slotId));
+        parkingGrid.appendChild(btn);
+
+        if (slot.available) availCount++;
+      });
+
+      statusMessage.textContent = availCount
+        ? `Available Slots: ${availCount}`
+        : "No slots available!";
+      statusMessage.className = `status-message ${availCount ? 'status-available' : 'status-not-available'}`;
+    }
+
+    function openModal(slotId) {
+      selectedSlotIndex = slotId - 1;
+      modal.style.display = "flex";
+      modalTitle.textContent = `Book Slot ${slotId}`;
+      qrCodeImg.src = `https://api.qrserver.com/v1/create-qr-code/?data=PaymentLinkForSlot${slotId}&size=150x150`;
+    }
+
+    function closeModal() {
+      modal.style.display = "none";
+      emailInput.value = "";
+      vehInput.value = "";
+    }
+
+    cancelBtn.addEventListener("click", closeModal);
+
+    confirmBtn.addEventListener("click", () => {
+      const email = emailInput.value;
+      const vehicleNumber = vehInput.value;
+
+      if (!email || !vehicleNumber) {
+        alert("Please enter both email and vehicle number.");
+        return;
+      }
+
+      fetch("http://localhost:4000/bookSlot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slotIndex: selectedSlotIndex,
+          location: "Shree Swami Samarth Parking",
+          email,
+          vehicleNumber
+        })
+      })
+      .then(res => res.json())
+      .then(response => {
+        if (response.message === "Slot booked and email receipt sent.") {
+          alert(`Booking confirmed for Slot ${selectedSlotIndex + 1}`);
+          closeModal();
+          fetchParkingStatus();
+        } else {
+          alert("Error booking slot: " + response.message);
+        }
+      })
+      .catch(err => {
+        console.error("Booking error:", err);
+        alert("An error occurred while booking the slot.");
+      });
+    });
+
+    setInterval(fetchParkingStatus, 3000);
+    fetchParkingStatus();
+  </script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Dashboard - Mishal Parking MSRTC</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 0;
+    }
+
+    .dashboard-container {
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background-color: #fff;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      border-radius: 10px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 10px;
+    }
+
+    .slot {
+      width: 100%;
+      padding: 10px 0;
+      text-align: center;
+      border-radius: 5px;
+      cursor: pointer;
+      color: white;
+    }
+
+    .available {
+      background-color: green;
+    }
+
+    .booked {
+      background-color: red;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <h1>Mishal Parking MSRTC - Admin Dashboard</h1>
+    <div class="slots" id="slotsContainer"></div>
+  </div>
+
+  <script>
+    function loadSlots() {
+      fetch('http://localhost:3000/parkingStatus?location=Mishal Parking MSRTC')
+        .then(response => response.json())
+        .then(data => {
+          const slotsContainer = document.getElementById('slotsContainer');
+          slotsContainer.innerHTML = '';
+
+          // Load all slots initially as available (green), then update based on backend status
+          data.slots.forEach((slot, index) => {
+            const slotElement = document.createElement('div');
+            slotElement.className = `slot ${slot === 1 ? 'available' : 'booked'}`;
+            slotElement.innerText = index + 1;
+            slotElement.onclick = () => toggleSlotStatus(index, slotElement);
+            slotsContainer.appendChild(slotElement);
+          });
+        });
+    }
+
+    function toggleSlotStatus(slotIndex, slotElement) {
+      // Determine if the slot is currently available (green) or booked (red)
+      const newStatus = slotElement.classList.contains('available') ? 'booked' : 'available';
+
+      // Toggle the slot class (green to red, or red to green)
+      slotElement.classList.toggle('available');
+      slotElement.classList.toggle('booked');
+
+      // Update the backend with the new status
+      fetch('http://localhost:3000/updateSlotStatus', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slotIndex,
+          location: "Mishal Parking MSRTC",
+          status: newStatus
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        alert(`Slot is now ${newStatus === 'booked' ? 'booked' : 'available'}.`);
+      })
+      .catch(err => {
+        alert("Failed to update slot. Try again.");
+        console.error(err);
+      });
+    }
+
+    window.onload = loadSlots;
+  </script>
+</body>
+</html>

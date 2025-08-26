@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shree Swami Samarth Admin Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom right, #28a745, #155724);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      text-align: center;
+    }
+    .dashboard-container {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      width: 70%;
+      color: black;
+    }
+    .status-message {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .slots-container {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 10px;
+    }
+    .slot {
+      width: 50px;
+      height: 50px;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 5px;
+      text-align: center;
+      line-height: 50px;
+    }
+    .available { background-color: green; color: white; }
+    .booked    { background-color: red; color: white; }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <h2>Shree Swami Samarth Admin Dashboard</h2>
+    <p class="status-message">Fetching slots…</p>
+    <div class="slots-container" id="slotsContainer"></div>
+  </div>
+
+  <script>
+    const slotsContainer = document.getElementById("slotsContainer");
+    const statusMessage  = document.querySelector(".status-message");
+
+    function fetchSlots() {
+      fetch("http://localhost:4000/parkingStatus?location=Shree Swami Samarth Parking")
+        .then(res => res.json())
+        .then(renderSlots)
+        .catch(console.error);
+    }
+
+    function renderSlots(data) {
+      const slots = data.slots;
+      slotsContainer.innerHTML = "";
+      let availCount = 0;
+
+      slots.forEach((s, index) => {
+        const div = document.createElement("div");
+        const slotId = index + 1;
+        div.textContent = slotId;
+        div.className = "slot " + (s.available ? "available" : "booked");
+
+        div.addEventListener("click", () => {
+          const action = s.available ? "booked" : "freed";
+          if (!confirm(`Mark slot ${slotId} as ${action}?`)) return;
+
+          fetch("http://localhost:4000/updateSlotStatus", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ slotIndex: index, location: 'Shree Swami Samarth Parking', status: s.available ? 'booked' : 'available' })
+          })
+          .then(fetchSlots)
+          .catch(console.error);
+        });
+
+        slotsContainer.appendChild(div);
+        if (s.available) availCount++;
+      });
+
+      statusMessage.textContent = availCount
+        ? `Available Slots: ${availCount}`
+        : "No slots available!";
+    }
+
+    setInterval(fetchSlots, 3000);
+    fetchSlots();
+  </script>
+</body>
+</html>

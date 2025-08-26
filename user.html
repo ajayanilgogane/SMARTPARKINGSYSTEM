@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Book Parking Slot - Mishal Parking MSRTC</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background-color: #fff;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      border-radius: 10px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 10px;
+    }
+
+    .slot {
+      width: 100%;
+      padding: 10px 0;
+      text-align: center;
+      border-radius: 5px;
+      cursor: pointer;
+      color: white;
+      user-select: none;
+    }
+
+    .available {
+      background-color: green;
+    }
+
+    .booked {
+      background-color: red;
+      cursor: not-allowed;
+    }
+
+    #bookingModal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    #bookingModal .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      color: black;
+      width: 320px;
+      text-align: center;
+    }
+
+    #bookingModal input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    #bookingModal button {
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    #qr-code {
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Book Parking Slot - Mishal Parking MSRTC</h1>
+    <div class="slots" id="slotsContainer"></div>
+  </div>
+
+  <div id="bookingModal">
+    <div class="modal-content">
+      <h3>Book Slot <span id="selectedSlotNo"></span></h3>
+      <input type="email" id="emailInput" placeholder="Enter Your Email" required />
+      <input type="text" id="vehicleInput" placeholder="Vehicle Number" required />
+      <div id="qr-code">
+        <p><strong>Scan &amp; Pay</strong></p>
+        <img src="https://api.qrserver.com/v1/create-qr-code/?data=upi://pay?pa=ajay@example.com&pn=AjayGogane&am=30&cu=INR&size=150x150"
+             alt="QR Code for Payment" />
+      </div>
+      <button onclick="confirmBooking()" style="background:green;color:white">Confirm Booking</button>
+      <button onclick="closeModal()" style="background:red;color:white">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:3000';
+    const LOCATION = 'Mishal Parking MSRTC';
+
+    let selectedSlotIndex = null;
+
+    function loadSlots() {
+      const url = `${API_BASE}/parkingStatus?location=${encodeURIComponent(LOCATION)}`;
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          const container = document.getElementById('slotsContainer');
+          container.innerHTML = '';
+          data.slots.forEach((isAvailable, idx) => {
+            const el = document.createElement('div');
+            el.className = 'slot ' + (isAvailable ? 'available' : 'booked');
+            el.innerText = idx + 1;
+            if (isAvailable) el.onclick = () => showBookingModal(idx);
+            container.appendChild(el);
+          });
+        })
+        .catch(err => console.error('Failed to load slots:', err));
+    }
+
+    function showBookingModal(index) {
+      selectedSlotIndex = index;
+      document.getElementById('selectedSlotNo').innerText = index + 1;
+      document.getElementById('emailInput').value = '';
+      document.getElementById('vehicleInput').value = '';
+      document.getElementById('bookingModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('bookingModal').style.display = 'none';
+    }
+
+    function confirmBooking() {
+      const email = document.getElementById('emailInput').value.trim();
+      const vehicleNumber = document.getElementById('vehicleInput').value.trim();
+      if (!email || !vehicleNumber) {
+        alert('Please fill out all fields.');
+        return;
+      }
+
+      fetch(`${API_BASE}/bookSlot`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slotIndex: selectedSlotIndex,
+          location: LOCATION,
+          email,
+          vehicleNumber
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        alert(data.message);
+        closeModal();
+        loadSlots();
+      })
+      .catch(err => {
+        console.error('Booking failed:', err);
+        alert('Booking failed. Try again.');
+      });
+    }
+
+    // initial load + auto-refresh
+    window.onload = loadSlots;
+    setInterval(loadSlots, 3000);
+  </script>
+</body>
+</html>
